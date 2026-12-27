@@ -43,7 +43,7 @@ The file panel is the focused view by default. You can change focus onto three o
 
 Press `s` to focus on the sidebar.
 
-Press `p` to focus on the processes.
+Press `b` to focus on the processes.
 
 Press `m` to focus on the metadata.
 
@@ -69,7 +69,7 @@ For more detailed metadata, [click here](/configure/enable-plugin) to install th
 
 To create more file panels, press `n` (opens in your home directory) or `N` (shift+n) (opens in the current directory). Press `w` to close the focused file panel.
 
-To move through multiple file panels, press `tab` or `L` (shift+l). To move to the previous panel, press `shift`+`left` or `H` (shift+h).
+To move through multiple file panels, press `tab` or `shift`+`right`. To move to the previous panel, press `shift`+`left` or `shift`+`tab`.
 
 ![multiple-panels-demo](../../../assets/demo/multiple-panels-demo.gif)
 
@@ -115,9 +115,9 @@ The following operations can only be performed while in selection mode. Your cur
 
 :::
 
-To make selections, navigate to your file/folder and press `enter` or `l`. Press the same key again to deselect.
+The range starts at the cursor and grows with every movement key, like `j` or `G`. Press `enter` or `l` to end the range and move freely. Press it again to select or deselect single items.
 
-This may become tedious when you have a large number of items. Instead, you can repeatedly press `shift`+`up` or `K` (shift+k) to select items while moving the cursor upward, or `shift`+`down` or `J` (shift+j) to select items while moving the cursor downward.
+After the range has ended, you can also press `shift`+`up` or `K` (shift+k) to select items while moving the cursor upward, or `shift`+`down` or `J` (shift+j) to select items while moving the cursor downward.
 
 You can also press `A` (shift+a) to select everything in the current directory.
 
@@ -143,7 +143,7 @@ You can create a directory, subdirectory and file in one string. For example:
 
 :::
 
-To rename, point your cursor at a file/folder and press `ctrl`+`r`.
+To rename, point your cursor at a file/folder and press `r`.
 
 To copy, you can press `ctrl`+`c`.
 
@@ -159,7 +159,7 @@ In some terminals, for example Windows Powershell, `ctrl`+`v` pastes input from 
 
 :::
 
-To delete, you can press `ctrl`+`d`
+To delete, you can press `d` twice, or `delete`. To undo, press `u`.
 
 :::note
 

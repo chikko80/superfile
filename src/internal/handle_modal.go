@@ -8,7 +8,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/yorukot/superfile/src/internal/trash"
 	"github.com/yorukot/superfile/src/internal/ui/filepanel"
+	"github.com/yorukot/superfile/src/internal/ui/notify"
 	"github.com/yorukot/superfile/src/internal/ui/processbar"
 	"github.com/yorukot/superfile/src/pkg/utils"
 )
@@ -19,33 +21,50 @@ func (m *model) cancelTypingModal() {
 	m.typingModal.open = false
 }
 
-// Confirm to create file or directory
-func createItem(location, item string) error {
+// Confirm to create file or directory. Returns the topmost path that did not exist before,
+// or an empty string if nothing was created.
+func createItem(location, item string) (string, error) {
 	if err := checkFileNameValidity(item); err != nil {
 		slog.Error("Errow while createItem during item creation", "error", err)
-		return err
+		return "", err
 	}
 	path := filepath.Join(location, item)
+	created := ""
 	if !strings.HasSuffix(item, string(filepath.Separator)) {
 		path, _ = renameIfDuplicate(path)
+		created = firstMissingPath(path)
 		if err := os.MkdirAll(filepath.Dir(path), utils.UserDirPerm); err != nil {
 			slog.Error("Error while createItem during directory creation", "error", err)
-			return err
+			return "", err
 		}
 		f, err := os.Create(path)
 		if err != nil {
 			slog.Error("Error while createItem during file creation", "error", err)
-			return err
+			return "", err
 		}
 		defer f.Close()
 	} else {
+		created = firstMissingPath(path)
 		err := os.MkdirAll(path, utils.UserDirPerm)
 		if err != nil {
 			slog.Error("Error while createItem during directory creation", "error", err)
-			return err
+			return "", err
 		}
 	}
-	return nil
+	return created, nil
+}
+
+// firstMissingPath returns the topmost part of path that does not exist,
+// or an empty string if all of it does.
+func firstMissingPath(path string) string {
+	missing := ""
+	for {
+		if _, err := os.Lstat(path); err == nil || filepath.Dir(path) == path {
+			return missing
+		}
+		missing = path
+		path = filepath.Dir(path)
+	}
 }
 
 func (m *model) getCreateCmd() tea.Cmd {
@@ -78,17 +97,19 @@ func (m *model) createOperation(
 		slog.Error("Cannot spawn a new process", "error", err)
 		return NewCreateOperationMsg(processbar.Failed, reqID)
 	}
+	var undo undoEntry
 	finalizer := func(state processbar.ProcessState, reqID int) tea.Msg {
+		m.history.record(undo)
 		return NewCreateOperationMsg(state, reqID)
 	}
-	processor := makeCreateProcessor(location, p, processBarModel)
+	processor := makeCreateProcessor(location, p, processBarModel, &undo)
 	msg := m.runFileProcessor(processor, finalizer, items, reqID)
 	return msg
 }
 
 func makeCreateProcessor(location string,
 	process processbar.Process,
-	processBarModel *processbar.Model) processbar.FileListProcessor {
+	processBarModel *processbar.Model, undo *undoEntry) processbar.FileListProcessor {
 	processorFunction := func(items []string) (processbar.Process, []string) {
 		notProcessed := make([]string, 0)
 		if len(items) == 0 {
@@ -97,13 +118,16 @@ func makeCreateProcessor(location string,
 		}
 
 		for i, item := range items {
-			err := createItem(location, item)
+			created, err := createItem(location, item)
 			if err != nil {
 				process.State = processbar.Failed
 				slog.Error("Error in create operation", "item", item, "error", err)
 				process.ErrorMsg = formatFileError(item, err)
 				notProcessed = items[i:]
 				break
+			}
+			if created != "" {
+				undo.addToTrash(created)
 			}
 			process.CurrentFile = filepath.Base(item)
 			process.Done++
@@ -141,15 +165,39 @@ func (m *model) confirmRename() {
 	oldPath := panel.GetFocusedItem().Location
 	newPath := filepath.Join(panel.Location, panel.Rename.Value())
 
-	// Rename the file
-	err := os.Rename(oldPath, newPath)
-	if err != nil {
-		slog.Error("Error while confirmRename during rename", "error", err)
-		// Dont return. We have to also reset the panel and model information
+	if oldPath != newPath {
+		m.renameWithUndo(oldPath, newPath)
 	}
 	m.fileModel.Renaming = false
 	panel.Rename.Blur()
 	panel.Renaming = false
+}
+
+func (m *model) renameWithUndo(oldPath, newPath string) {
+	var undo undoEntry
+	defer func() { m.history.record(undo) }()
+
+	// The user agreed to replace an existing file. Keep it in the Trash, so undo can restore it.
+	oldInfo, oldErr := os.Lstat(oldPath)
+	newInfo, newErr := os.Lstat(newPath)
+	if oldErr == nil && newErr == nil && !oldInfo.IsDir() && !newInfo.IsDir() &&
+		!os.SameFile(oldInfo, newInfo) && m.hasTrash && trash.Available(newPath) {
+		result, err := trash.Move(newPath)
+		if err != nil {
+			slog.Error("Error while moving replaced file to trash", "error", err)
+			m.notifyModel = notify.New(true, "Can't rename",
+				"The existing file could not be moved to the trash can.", notify.NoAction)
+			return
+		}
+		undo.addTrashed(result)
+	}
+
+	// Rename the file
+	if err := os.Rename(oldPath, newPath); err != nil {
+		slog.Error("Error while confirmRename during rename", "error", err)
+		return
+	}
+	undo.addMoved(oldPath, newPath)
 }
 
 func (m *model) confirmSortOptions() {
@@ -169,6 +217,8 @@ func (m *model) cancelSearch() {
 func (m *model) confirmSearch() {
 	panel := m.getFocusedFilePanel()
 	panel.SearchBar.Blur()
+	// Big folders refresh with a delay, but n and N need the matches now
+	m.fileModel.UpdateFilePanelsIfNeeded(true)
 }
 
 func (m *model) getFocusedFilePanel() *filepanel.Model {

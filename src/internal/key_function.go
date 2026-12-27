@@ -71,7 +71,7 @@ func (m *model) mainKey(msg string) tea.Cmd { //nolint: gocyclo,cyclop,funlen,go
 		}
 
 	case slices.Contains(common.Hotkeys.ChangePanelMode, msg):
-		m.getFocusedFilePanel().ChangeFilePanelMode()
+		m.getFocusedFilePanel().ToggleVisual()
 
 	case slices.Contains(common.Hotkeys.NextFilePanel, msg):
 		if m.focusPanel == nonePanelFocus {
@@ -112,6 +112,12 @@ func (m *model) mainKey(msg string) tea.Cmd { //nolint: gocyclo,cyclop,funlen,go
 
 	case slices.Contains(common.Hotkeys.FocusOnMetaData, msg):
 		m.focusOnMetadata()
+
+	case slices.Contains(common.Hotkeys.Undo, msg):
+		return m.getUndoCmd(false)
+
+	case slices.Contains(common.Hotkeys.Redo, msg):
+		return m.getUndoCmd(true)
 
 	case slices.Contains(common.Hotkeys.PasteItems, msg):
 		if m.focusPanel == nonePanelFocus {
@@ -205,7 +211,9 @@ func (m *model) filePanelSelectModeKey(msg string) tea.Cmd {
 
 	switch {
 	case slices.Contains(common.Hotkeys.Confirm, msg):
-		panel.SingleItemSelect()
+		if !panel.FreezeVisual() {
+			panel.SingleItemSelect()
+		}
 	case slices.Contains(common.Hotkeys.FilePanelSelectModeItemsSelectUp, msg):
 		panel.ItemSelectUp()
 	case slices.Contains(common.Hotkeys.FilePanelSelectModeItemsSelectDown, msg):

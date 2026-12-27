@@ -143,7 +143,7 @@ func isSymlinkToDir(location string, info os.FileInfo, name string) bool {
 	return false
 }
 
-func (m *Model) getPageScrollSize() int {
+func (m *Model) PageScrollSize() int {
 	scrollSize := common.Config.PageScrollSize
 	if scrollSize <= 0 {
 		// Use default full page behavior

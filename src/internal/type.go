@@ -96,6 +96,9 @@ type model struct {
 	fullWidth    int
 	fullHeight   int
 
+	vim     vimState
+	history undoHistory
+
 	// whether usable trash directory exists or not
 	hasTrash bool
 }

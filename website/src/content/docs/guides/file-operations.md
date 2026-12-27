@@ -14,7 +14,7 @@ Press `ctrl+n` and type a name. End it with `/` (`\` on Windows) to create a fol
 
 If the name is taken, superfile creates `name(1).ext` instead.
 
-Press `ctrl+r` to rename. If the new name is taken, superfile warns you; press `enter` to overwrite the existing item.
+Press `r` to rename. If the new name is taken, superfile warns you; press `enter` to overwrite the existing item. A replaced file goes to the trash.
 
 ## Copy, cut and paste
 
@@ -32,7 +32,7 @@ A cut doesn't rename on a name clash. A moved file replaces the existing file, a
 
 ## Delete
 
-`ctrl+d` moves items to the trash. `D` deletes them permanently. Both ask you to confirm.
+`dd` or `delete` moves items to the trash. `D` deletes them permanently. Both ask you to confirm.
 
 | System  | Trash                 |
 | ------- | --------------------- |
@@ -64,7 +64,7 @@ On Linux, this needs `wl-copy`, `xclip` or `xsel`. See [Dependencies](/reference
 
 ## Progress and errors
 
-The processes panel lists every operation of the session with its progress. Press `p` to focus it. Operations can't be cancelled.
+The processes panel lists every operation of the session with its progress. Press `b` to focus it. Operations can't be cancelled.
 
 If an item fails, superfile shows an error. Press `enter` to skip it and continue, or `esc` to stop.
 

@@ -32,6 +32,7 @@ func (m *model) runFileProcessor(processor processbar.FileListProcessor,
 	items []string,
 	reqID int,
 ) tea.Msg {
+	defer m.history.begin()()
 	slog.Debug("Lock mutex for modal error window")
 	m.mutexErrorModal.Lock()
 	result, toDo := processor(items)
@@ -151,6 +152,8 @@ func (m *model) getDeleteCmd(permDelete bool) tea.Cmd {
 	var items []string
 	if panel.PanelMode == filepanel.SelectMode {
 		items = panel.GetSelectedLocationsSortedAsVisible()
+		panel.MoveToVisualStart()
+		panel.LeaveSelectMode()
 	} else {
 		items = []string{panel.GetFocusedItem().Location}
 	}
@@ -173,25 +176,36 @@ func (m *model) deleteOperation(processBarModel *processbar.Model, items []strin
 		slog.Error("Cannot spawn a new process", "error", err)
 		return NewDeleteOperationMsg(processbar.Failed, reqID)
 	}
-	finalizer := func(state processbar.ProcessState, reqID int) tea.Msg { return NewDeleteOperationMsg(state, reqID) }
-	processor := makeDeleteProcessor(p, processBarModel, useTrash)
+	var undo undoEntry
+	finalizer := func(state processbar.ProcessState, reqID int) tea.Msg {
+		m.history.record(undo)
+		return NewDeleteOperationMsg(state, reqID)
+	}
+	processor := makeDeleteProcessor(p, processBarModel, useTrash, &undo)
 	msg := m.runFileProcessor(processor, finalizer, items, reqID)
 	return msg
 }
 
 func makeDeleteProcessor(process processbar.Process,
 	processBarModel *processbar.Model,
-	useTrash bool) processbar.FileListProcessor {
+	useTrash bool, undo *undoEntry) processbar.FileListProcessor {
 	processorFunction := func(items []string) (processbar.Process, []string) {
 		notProcessed := make([]string, 0)
 		if len(items) == 0 {
 			markProcessDone(process, processBarModel)
 			return process, notProcessed
 		}
-		deleteFunc := os.RemoveAll
+		deleteFunc := func(item string) error {
+			// Even a failed removal can have deleted some files
+			undo.final = deletedForGood
+			return os.RemoveAll(item)
+		}
 		if useTrash {
 			deleteFunc = func(item string) error {
-				_, err := trash.Move(item)
+				result, err := trash.Move(item)
+				if err == nil {
+					undo.addTrashed(result)
+				}
 				return err
 			}
 		}
@@ -265,6 +279,8 @@ func (m *model) copyMultipleItem(cut bool) {
 	slog.Debug("handle_file_operations.copyMultipleItem", "cut", cut,
 		"panel selected files", items)
 	m.clipboard.SetItems(items)
+	panel.MoveToVisualStart()
+	panel.LeaveSelectMode()
 }
 
 func (m *model) getPasteItemCmd() tea.Cmd {
@@ -312,7 +328,7 @@ func validatePasteOperation(panelLocation string, copyItems []string, cut bool) 
 
 func makePasteProcessor(process processbar.Process,
 	processBarModel *processbar.Model,
-	panelLocation string, cut bool,
+	panelLocation string, cut bool, undo *undoEntry,
 ) processbar.FileListProcessor {
 	processorFunction := func(items []string) (processbar.Process, []string) {
 		notProcessed := make([]string, 0)
@@ -320,17 +336,19 @@ func makePasteProcessor(process processbar.Process,
 			markProcessDone(process, processBarModel)
 			return process, notProcessed
 		}
-		var err error
 		for i, filePath := range items {
 			errMessage := "cut item error"
-			if cut && !isExternalDiskPath(filePath) {
-				err = moveElement(filePath, filepath.Join(panelLocation, filepath.Base(filePath)))
-			} else {
+			dst, err := renameIfDuplicate(filepath.Join(panelLocation, filepath.Base(filePath)))
+			switch {
+			case err != nil:
+				errMessage = "paste item error"
+			case cut && !isExternalDiskPath(filePath):
+				err = moveElement(filePath, dst)
+			default:
 				// TODO : These error cases are hard to test. We have to somehow make the paste operations fail,
 				// which is time consuming and manual. We should test these with automated testcases
 				// UPD: use "chattr +i" for target catalog to fail past opeations
-				err = pasteDir(filePath, filepath.Join(panelLocation, filepath.Base(filePath)),
-					&process, cut, processBarModel)
+				err = pasteDir(filePath, dst, &process, cut, processBarModel)
 				if err != nil {
 					errMessage = "paste item error"
 				}
@@ -345,6 +363,11 @@ func makePasteProcessor(process processbar.Process,
 				process.ErrorMsg = formatFileError(filePath, err)
 				notProcessed = items[i:]
 				break
+			}
+			if cut {
+				undo.addMoved(filePath, dst)
+			} else {
+				undo.addToTrash(dst)
 			}
 			processBarModel.TrySendingUpdateProcessMsg(process)
 		}
@@ -361,6 +384,8 @@ func makePasteProcessor(process processbar.Process,
 func (m *model) executePasteOperation(processBarModel *processbar.Model,
 	panelLocation string, items []string, cut bool, reqID int,
 ) tea.Msg {
+	// Counting the files of a big folder already takes a while
+	defer m.history.begin()()
 	if len(items) == 0 {
 		return NewPasteOperationMsg(processbar.Cancelled, reqID)
 	}
@@ -379,8 +404,12 @@ func (m *model) executePasteOperation(processBarModel *processbar.Model,
 		slog.Error("Cannot spawn a new process", "error", err)
 		return NewPasteOperationMsg(processbar.Failed, reqID)
 	}
-	finalizer := func(state processbar.ProcessState, reqId int) tea.Msg { return NewPasteOperationMsg(state, reqId) }
-	processor := makePasteProcessor(p, processBarModel, panelLocation, cut)
+	var undo undoEntry
+	finalizer := func(state processbar.ProcessState, reqId int) tea.Msg {
+		m.history.record(undo)
+		return NewPasteOperationMsg(state, reqId)
+	}
+	processor := makePasteProcessor(p, processBarModel, panelLocation, cut, &undo)
 	msg := m.runFileProcessor(processor, finalizer, items, reqID)
 	return msg
 }

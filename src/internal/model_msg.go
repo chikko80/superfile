@@ -81,8 +81,8 @@ func NewDeleteOperationMsg(state processbar.ProcessState, reqID int) DeleteOpera
 }
 
 func (msg DeleteOperationMsg) ApplyToModel(m *model) tea.Cmd {
-	// Remove selection
-	m.getFocusedFilePanel().ResetSelected()
+	// Big folders refresh with a delay, and the next key must not hit a deleted file
+	m.fileModel.UpdateFilePanelsIfNeeded(true)
 	return nil
 }
 

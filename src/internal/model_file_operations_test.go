@@ -181,6 +181,8 @@ func TestFileRename(t *testing.T) {
 	t.Run("Rename confirmation for same name", func(t *testing.T) {
 		actualTest := func(doRename bool) {
 			m := defaultTestModel(curTestDir)
+			// The replaced file would stay in the real Trash
+			m.hasTrash = false
 			p := NewTestTeaProgWithEventLoop(t, m)
 			setFilePanelSelectedItemByLocation(t, m.getFocusedFilePanel(), file3)
 

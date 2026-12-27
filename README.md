@@ -171,7 +171,8 @@ After you install superfile, you can go [here](https://superfile.dev/getting-sta
 
 ## Hotkeys
 
-> [!WARNING] If you are vim/nvim user please change your default hotkeys config to vim version!
+> [!NOTE] This fork adds Vim motions (`gg`, `G`, `5j`, `3dd`, `v` + `j`/`k`, ...) and undo (`u`, `ctrl+r`). See the
+> [hotkey list](website/src/content/docs/list/hotkey-list.mdx).
 
 [**Click me to see the hotkey wiki**](https://superfile.dev/configure/custom-hotkeys/)
 

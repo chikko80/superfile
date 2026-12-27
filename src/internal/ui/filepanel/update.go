@@ -10,6 +10,7 @@ import (
 )
 
 func (m *Model) ChangeFilePanelMode() {
+	m.visualAnchor = ""
 	switch m.PanelMode {
 	case SelectMode:
 		m.ResetSelected()
@@ -50,6 +51,8 @@ func (m *Model) UpdateCurrentFilePanelDir(path string) error {
 	if filepath.Dir(m.Location) == path {
 		m.TargetFile = filepath.Base(m.Location)
 	}
+	// Selected items of the old directory would be invisible, but still get deleted
+	m.LeaveSelectMode()
 	// Switch to "path"
 	m.Location = path
 
@@ -82,6 +85,7 @@ func (m *Model) ParentDirectory() error {
 
 // Select all item in the file panel (only work on select mode)
 func (m *Model) SelectAllItem() {
+	m.FreezeVisual()
 	for _, item := range m.element {
 		m.SetSelected(item.Location)
 	}

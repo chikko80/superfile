@@ -130,6 +130,16 @@ type HotkeysType struct {
 	PageUp   []string `toml:"page_up"`
 	PageDown []string `toml:"page_down"`
 
+	HalfPageUp    []string `toml:"half_page_up"   comment:"Vim motions"`
+	HalfPageDown  []string `toml:"half_page_down"`
+	GoToTop       []string `toml:"go_to_top"`
+	GoToBottom    []string `toml:"go_to_bottom"`
+	ScreenTop     []string `toml:"screen_top"`
+	ScreenMiddle  []string `toml:"screen_middle"`
+	ScreenBottom  []string `toml:"screen_bottom"`
+	NextMatch     []string `toml:"next_match"`
+	PreviousMatch []string `toml:"previous_match"`
+
 	CloseFilePanel         []string `toml:"close_file_panel"          comment:"file panel control"`
 	CreateNewFilePanel     []string `toml:"create_new_file_panel"`
 	SplitFilePanel         []string `toml:"split_file_panel"`
@@ -151,6 +161,9 @@ type HotkeysType struct {
 	CutItems               []string `toml:"cut_items"`
 	DeleteItems            []string `toml:"delete_items"`
 	PermanentlyDeleteItems []string `toml:"permanently_delete_items"`
+
+	Undo []string `toml:"undo"`
+	Redo []string `toml:"redo"`
 
 	ExtractFile  []string `toml:"extract_file"  comment:"compress and extract"`
 	CompressFile []string `toml:"compress_file"`

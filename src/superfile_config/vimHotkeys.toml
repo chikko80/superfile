@@ -24,8 +24,22 @@ cd_quit = ['Q', '']
 #-- Navigation
 list_up = ['k', '']
 list_down = ['j', '']
-page_up = ['pgup','']
-page_down = ['pgdown','']
+page_up = ['pgup', 'ctrl+b']
+page_down = ['pgdown', 'ctrl+f']
+
+#-- Vim Motions
+# They work in the file panel, take a number (5j, 3G) and follow d and y (d2j, yG).
+# 'gg' is the only key that is typed twice. next_match and previous_match only
+# count while a search is active, so they can share a key with something else.
+half_page_down = ['ctrl+d', '']
+half_page_up = ['ctrl+u', '']
+go_to_top = ['gg', 'home']
+go_to_bottom = ['G', 'end']
+screen_top = ['H', '']
+screen_middle = ['M', '']
+screen_bottom = ['L', '']
+next_match = ['n', '']
+previous_match = ['N', '']
 
 #-- File Panel Controls
 create_new_file_panel = ['n', '']
@@ -40,7 +54,7 @@ toggle_reverse_sort = ['R', '']
 #-- Focus Manipulation
 focus_on_process_bar = ['ctrl+p', '']
 focus_on_sidebar = ['ctrl+s', '']
-focus_on_metadata = ['ctrl+d', '']
+focus_on_metadata = ['m', '']
 
 #-- File/Dir Creation/Renaming
 file_panel_item_create = ['a', '']
@@ -53,6 +67,10 @@ paste_items = ['p', '']
 delete_items = ['d', '']
 permanently_delete_items = ['D', '']
 
+#-- Undo
+undo = ['u', '']
+redo = ['ctrl+r', '']
+
 #-- Archive Manipulation
 extract_file = ['ctrl+e', '']
 compress_file = ['ctrl+a', '']
@@ -64,14 +82,14 @@ open_current_directory_with_editor = ['E', '']
 #-- Other Actions
 pinned_directory = ['P', '']
 toggle_dot_file = ['.', '']
-change_panel_mode = ['m', '']
+change_panel_mode = ['v', 'V']
 open_help_menu = ['?', '']
 open_spf_prompt = ['>', '']
 open_command_line = [':', '']
 open_zoxide = ['z', '']
 copy_path = ['Y', '']
 copy_present_working_directory = ['c', '']
-toggle_footer = ['ctrl+f', '']
+toggle_footer = ['F', '']
 
 ###############################################################################
 #                                Typing hotkeys                               #

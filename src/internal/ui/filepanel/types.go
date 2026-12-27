@@ -33,6 +33,8 @@ type Model struct {
 	// key is file location, value order of selection
 	selected           map[string]int
 	selectOrderCounter int
+	// Location where a Vim-like range selection started, empty if there is none
+	visualAnchor       string
 	element            []Element
 	DirectoryRecords   map[string]directoryRecord
 	Rename             textinput.Model

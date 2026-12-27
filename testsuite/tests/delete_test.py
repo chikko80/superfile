@@ -23,7 +23,7 @@ class DeleteTest(GenericTestImpl):
             start_dir=TESTROOT,
             test_dirs=[TESTROOT],
             test_files=[(self.file1, tconst.FILE_TEXT1)],
-            key_inputs=[keys.KEY_CTRL_D, keys.KEY_ENTER],
+            key_inputs=['d', 'd', keys.KEY_ENTER],
             validate_not_exists=[self.file1]
         )
 

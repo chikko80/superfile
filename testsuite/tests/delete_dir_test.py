@@ -26,7 +26,7 @@ class DeleteDirTest(GenericTestImpl):
             start_dir=TESTROOT,
             test_dirs=[TESTROOT, self.dir1, self.nested_dir1, self.nested_dir2],
             test_files=[(self.file1, tconst.FILE_TEXT1)],
-            key_inputs=[keys.KEY_CTRL_D, keys.KEY_ENTER],
+            key_inputs=['d', 'd', keys.KEY_ENTER],
             validate_not_exists=[self.dir1, self.nested_dir1, self.nested_dir2, self.file1]
         )
 

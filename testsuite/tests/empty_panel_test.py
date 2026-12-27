@@ -24,9 +24,9 @@ class EmptyPanelTest(GenericTestImpl):
             key_inputs=[ 
                 keys.KEY_CTRL_C,    # Try copy
                 keys.KEY_CTRL_X,    # Try cut
-                keys.KEY_CTRL_D,    # Try delete
+                'd', 'd',           # Try delete
                 keys.KEY_PASTE,     # Try paste
-                keys.KEY_CTRL_R,    # Try rename
+                'r',                # Try rename
                 keys.KEY_CTRL_P,    # Try copy location
                 'e',                # Try open with editor
                 keys.KEY_ENTER,

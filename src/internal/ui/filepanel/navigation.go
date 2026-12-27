@@ -26,6 +26,10 @@ func (m *Model) moveCursorBy(delta int) {
 	if m.Empty() {
 		return
 	}
+	if m.VisualActive() {
+		m.MoveTo(m.cursor + delta)
+		return
+	}
 	// Wrap cursor
 	cursor := (m.cursor + delta + m.ElemCount()) % m.ElemCount()
 	m.scrollToCursor(cursor)
@@ -35,13 +39,17 @@ func (m *Model) pageScrollBy(delta int) {
 	if m.Empty() {
 		return
 	}
-	cursor := m.cursor + delta
-	if cursor < 0 {
-		cursor = 0
-	} else if cursor >= m.ElemCount() {
-		cursor = m.ElemCount() - 1
+	m.MoveTo(m.cursor + delta)
+}
+
+// MoveTo puts the cursor on the item at idx, or on the nearest end of the list.
+// A running range selection follows the cursor.
+func (m *Model) MoveTo(idx int) {
+	if m.Empty() {
+		return
 	}
-	m.scrollToCursor(cursor)
+	m.scrollToCursor(max(0, min(idx, m.ElemCount()-1)))
+	m.extendVisual()
 }
 
 // Control file panel list up
@@ -55,11 +63,11 @@ func (m *Model) ListDown() {
 }
 
 func (m *Model) PgUp() {
-	m.pageScrollBy(-m.getPageScrollSize())
+	m.pageScrollBy(-m.PageScrollSize())
 }
 
 func (m *Model) PgDown() {
-	m.pageScrollBy(m.getPageScrollSize())
+	m.pageScrollBy(m.PageScrollSize())
 }
 
 // Handles the action of selecting an item in the file panel upwards. (only work on select mode)

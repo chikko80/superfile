@@ -44,9 +44,9 @@ Quit superfile and cd to current folder "cd_quit" requires the same setup as ["c
 | Open sort options menu           | `o`                        | `open_sort_options_menu`    |
 | Toggle reverse sort              | `R` (shift+r)              | `toggle_reverse_sort`       |
 | Toggle footer                    | `F` (shift+f)              | `toggle_footer`             |
-| Focus on the next file panel     | `tab`, `L`(shift+l)        | `next_file_panel`           |
-| Focus on the previous file panel | `shift+left`, `H`(shift+h) | `previous_file_panel`       |
-| Focus on the processbar panel    | `p`                        | `focus_on_process_bar`      |
+| Focus on the next file panel     | `tab`, `shift+right` | `next_file_panel`           |
+| Focus on the previous file panel | `shift+left`, `shift+tab` | `previous_file_panel`       |
+| Focus on the processbar panel    | `b` | `focus_on_process_bar`      |
 | Focus on the sidebar             | `s`                        | `focus_on_sidebar`          |
 | Focus on the metadata panel      | `m`                        | `focus_on_metadata`         |
 
@@ -56,8 +56,8 @@ Quit superfile and cd to current folder "cd_quit" requires the same setup as ["c
 | -------------------------------------------- | --------------------------- | ---------------------------------------------------------------- |
 | Up                                           | `up`, `k`                   | `list_up`                                                        |
 | Down                                         | `down`, `j`                 | `list_down`                                                      |
-| Page up                                      | `pgup`                      | `page_up`                                                        |
-| Page down                                    | `pgdown`                    | `page_down`                                                      |
+| Page up                                      | `pgup`, `ctrl+b` | `page_up`                                                        |
+| Page down                                    | `pgdown`, `ctrl+f` | `page_down`                                                      |
 | Return to parent folder                      | `h`, `left`, `backspace`    | `parent_directory`                                               |
 | Select or deselect the item under the cursor | `enter`, `right`, `l`       | `confirm` (selection mode only)                                  |
 | Select all items in focused file panel       | `A` (shift+a)               | `file_panel_select_all_items` (selection mode only)              |
@@ -65,21 +65,53 @@ Quit superfile and cd to current folder "cd_quit" requires the same setup as ["c
 | Select down from your cursor                 | `shift+down`, `J` (shift+j) | `file_panel_select_mode_items_select_down` (selection mode only) |
 | Toggle dot file display                      | `.`                         | `toggle_dot_file`                                                |
 | Toggle active search bar                     | `/`                         | `search_bar`                                                     |
-| Change between selection mode or normal mode | `v`                         | `change_panel_mode`                                              |
+| Change between selection mode or normal mode | `v`, `V` | `change_panel_mode`                                              |
 | Pin or Unpin current folder to sidebar       | `P` (shift+p)               | `pinned_directory`                                               |
+
+## Vim motions
+
+| Function                                  | Key          | Variable name    |
+| ----------------------------------------- | ------------ | ---------------- |
+| First item, or item 5 with `5gg`          | `gg`, `home` | `go_to_top`      |
+| Last item, or item 5 with `5G`            | `G`, `end`   | `go_to_bottom`   |
+| Half a page down                          | `ctrl+d`     | `half_page_down` |
+| Half a page up                            | `ctrl+u`     | `half_page_up`   |
+| Top of the screen                         | `H`          | `screen_top`     |
+| Middle of the screen                      | `M`          | `screen_middle`  |
+| Bottom of the screen                      | `L`          | `screen_bottom`  |
+| Next match, while a search is active      | `n`          | `next_match`     |
+| Previous match, while a search is active  | `N`          | `previous_match` |
+
+- A number repeats a motion: `5j`, `3ctrl+d`.
+- `d` and `y` wait for a motion: `dd`, `3dd`, `d2j`, `yG`, `ygg`. `x` acts at once, `3x` cuts three items.
+- `v` or `V` starts a range that follows every motion. `confirm` ends the range but keeps it, so you can add single items with `J`, `K` or `confirm`.
+- `esc` first drops a half-typed command, then leaves the selection, then clears the search, and only then quits.
+- These keys work in the file panel. They win over other functions with the same key.
+
+## Undo
+
+| Function                                    | Key      | Variable name |
+| ------------------------------------------- | -------- | ------------- |
+| Undo create, rename, copy, move or delete   | `u`      | `undo`        |
+| Redo                                        | `ctrl+r` | `redo`        |
+
+- The history ends when you quit superfile.
+- Undo never overwrites a file, and it leaves new files alone that changed since. It tells you when it stops.
+- Undoing a copy or a new file moves it to the trash can.
+- `permanently_delete_items`, compressing, extracting and shell commands can't be undone.
 
 ## File operations
 
 | Function                                              | Key                | Variable name                        |
 | ----------------------------------------------------- | ------------------ | ------------------------------------ |
-| Create file or folder (end with / to create a folder) | `ctrl+n`           | `file_panel_item_create`             |
-| Rename file or folder                                 | `ctrl+r`           | `file_panel_item_rename`             |
-| Copy selected items to the clipboard                  | `ctrl+c`           | `copy_items`                         |
-| Cut selected items to the clipboard                   | `ctrl+x`           | `cut_items`                          |
-| Paste clipboard items into the current file panel     | `ctrl+v`, `ctrl+w` | `paste_items`                        |
-| Delete selected items                                 | `ctrl+d`, `delete` | `delete_items`                       |
+| Create file or folder (end with / to create a folder) | `ctrl+n`, `a` | `file_panel_item_create`             |
+| Rename file or folder                                 | `r` | `file_panel_item_rename`             |
+| Copy selected items to the clipboard                  | `ctrl+c`, `y` | `copy_items`                         |
+| Cut selected items to the clipboard                   | `ctrl+x`, `x` | `cut_items`                          |
+| Paste clipboard items into the current file panel     | `ctrl+v`, `ctrl+w`, `p` | `paste_items`                        |
+| Delete selected items                                 | `delete`, `d` | `delete_items`                       |
 | Permanently delete selected items                     | `D` (shift+d)      | `permanently_delete_items`           |
-| Copy current or selected file/directory paths         | `ctrl+p`           | `copy_path`                          |
+| Copy current or selected file/directory paths         | `ctrl+p`, `Y` | `copy_path`                          |
 | Copy current working directory                        | `c`                | `copy_present_working_directory`     |
 | Extract compressed file                               | `ctrl+e`           | `extract_file`                       |
 | Zip file or folder to .zip file                       | `ctrl+a`           | `compress_file`                      |

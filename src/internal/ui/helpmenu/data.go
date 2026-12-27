@@ -151,6 +151,51 @@ func getData() []hotkeydata { //nolint: funlen // This should be self contained
 			hotkeyWorkType: globalType,
 		},
 		{
+			hotkey:         common.Hotkeys.HalfPageUp,
+			description:    "Half a page up",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.HalfPageDown,
+			description:    "Half a page down",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.GoToTop,
+			description:    "Go to the first item, or to item 5 with 5gg",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.GoToBottom,
+			description:    "Go to the last item, or to item 5 with 5G",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.ScreenTop,
+			description:    "Go to the top of the screen",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.ScreenMiddle,
+			description:    "Go to the middle of the screen",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.ScreenBottom,
+			description:    "Go to the bottom of the screen",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.NextMatch,
+			description:    "Next search match",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.PreviousMatch,
+			description:    "Previous search match",
+			hotkeyWorkType: globalType,
+		},
+		{
 			hotkey:         common.Hotkeys.ParentDirectory,
 			description:    "Return to parent folder",
 			hotkeyWorkType: globalType,
@@ -182,7 +227,7 @@ func getData() []hotkeydata { //nolint: funlen // This should be self contained
 		},
 		{
 			hotkey:         common.Hotkeys.ChangePanelMode,
-			description:    "Change between selection mode or normal mode",
+			description:    "Select a range with the movement keys, confirm ends the range",
 			hotkeyWorkType: globalType,
 		},
 		{
@@ -225,7 +270,17 @@ func getData() []hotkeydata { //nolint: funlen // This should be self contained
 		},
 		{
 			hotkey:         common.Hotkeys.PermanentlyDeleteItems,
-			description:    "Permanently delete selected items",
+			description:    "Permanently delete selected items (no undo)",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.Undo,
+			description:    "Undo create, rename, copy, move or delete",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.Redo,
+			description:    "Redo what was undone",
 			hotkeyWorkType: globalType,
 		},
 		{
