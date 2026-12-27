@@ -95,6 +95,11 @@ func NewDeleteOperationMsg(state processbar.ProcessState, entry undo.Entry, reqI
 
 func (msg DeleteOperationMsg) ApplyToModel(m *model) tea.Cmd {
 	m.undoHistory.End(msg.entry)
+	if common.Config.VimMotions {
+		// The selection is gone since the delete was confirmed, and there can be a new one
+		m.fileModel.UpdateFilePanelsIfNeeded(true)
+		return nil
+	}
 	// Remove selection
 	m.getFocusedFilePanel().ResetSelected()
 	return nil

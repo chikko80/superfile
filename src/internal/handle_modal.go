@@ -11,6 +11,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/yorukot/superfile/src/internal/common"
 	"github.com/yorukot/superfile/src/internal/trash"
 	"github.com/yorukot/superfile/src/internal/ui/filepanel"
 	"github.com/yorukot/superfile/src/internal/ui/processbar"
@@ -237,6 +238,7 @@ func renameItem(req renameRequest, entry *undo.Entry) error {
 func (m *model) confirmSortOptions() {
 	panel := m.getFocusedFilePanel()
 	panel.SortKind = m.sortModal.GetSelectedKind()
+	panel.FreezeRange()
 	m.sortModal.Close()
 }
 
@@ -245,11 +247,18 @@ func (m *model) cancelSearch() {
 	panel := m.getFocusedFilePanel()
 	panel.SearchBar.Blur()
 	panel.SearchBar.SetValue("")
+	if common.Config.VimMotions {
+		panel.ExpireElements()
+	}
 }
 
 // Confirm search. This will exit the search bar and filter the files
 func (m *model) confirmSearch() {
 	panel := m.getFocusedFilePanel()
+	if common.Config.VimMotions {
+		// Large directories refresh with a delay, but n and N need the matches now
+		m.fileModel.UpdateFilePanelsIfNeeded(true)
+	}
 	panel.SearchBar.Blur()
 }
 
